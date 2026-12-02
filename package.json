@@ -1,0 +1,15 @@
+{
+  "name": "amarbazar-pay",
+  "version": "1.0.0",
+  "description": "0%-fee Bangladesh MFS (bKash, Nagad, Rocket, Upay via PayTrace SxR / MacroDroid SMS) & Direct On-Chain USDT Auto-Verification Server",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  },
+  "license": "MIT"
+}
