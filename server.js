@@ -111,7 +111,19 @@ async function readBody(req) {
   try {
     return JSON.parse(raw);
   } catch {
-    return Object.fromEntries(new URLSearchParams(raw).entries());
+    try {
+      return JSON.parse(raw.replace(/\r?\n/g, ' ').replace(/[\x00-\x1F]/g, ' '));
+    } catch {
+      const fromMatch = raw.match(/"(?:from|sender|number)"\s*:\s*"([^"]*)"/i);
+      const textMatch = raw.match(/"(?:text|message|raw_message|body|msg)"\s*:\s*"([\s\S]*)"\s*\}$/i);
+      if (fromMatch || textMatch) {
+        return {
+          from: fromMatch ? fromMatch[1] : '',
+          text: textMatch ? textMatch[1].replace(/\r?\n/g, ' ') : '',
+        };
+      }
+      return Object.fromEntries(new URLSearchParams(raw).entries());
+    }
   }
 }
 

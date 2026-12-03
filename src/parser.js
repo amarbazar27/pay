@@ -1,5 +1,5 @@
 /**
- * Bangladesh MFS SMS & PayTrace SxR (Mr-SxR) Payload Parser.
+ * Bangladesh MFS SMS & Webhook Payload Parser (MacroDroid-ready).
  * Supports bKash, Nagad, Rocket (16216), and Upay.
  */
 

@@ -32,7 +32,7 @@ test('parses real bKash, Nagad, Rocket, and Upay SMS and rejects Cash Out', () =
   assert.equal(cashOut, null);
 });
 
-test('handles PayTrace SxR (Mr-SxR) POST/GET webhooks and verify-local claim protection', async () => {
+test('handles MacroDroid SMS POST/GET webhooks (including multiline SMS) and verify-local claim protection', async () => {
   const tmpStore = path.join(os.tmpdir(), `amarbazar-pay-test-${Date.now()}.json`);
   const server = createPayServer({
     webhookSecret: 'test-secret-12345',
@@ -49,31 +49,26 @@ test('handles PayTrace SxR (Mr-SxR) POST/GET webhooks and verify-local claim pro
     // 1. Reject bad secret
     const badAuth = await fetch(`${baseUrl}/api/payment`, {
       method: 'POST',
-      headers: { Authorization: 'wrong-secret', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ platform: 'BKASH', trx_id: 'TRXTEST999', amount: 500 }),
+      headers: { 'x-webhook-secret': 'wrong-secret', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'bKash', text: 'You have received Tk 500.00 TrxID TRXTEST999' }),
     });
     assert.equal(badAuth.status, 401);
 
-    // 2. Accept PayTrace SxR POST payload
+    // 2. Accept MacroDroid POST multiline SMS payload
     const okPost = await fetch(`${baseUrl}/api/payment`, {
       method: 'POST',
-      headers: { Authorization: 'test-secret-12345', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        platform: 'BKASH',
-        trx_id: 'BIK9988776',
-        amount: 500,
-        sender: '01712345678',
-      }),
+      headers: { 'x-webhook-secret': 'test-secret-12345', 'Content-Type': 'application/json' },
+      body: '{"from":"bKash","text":"You have received Tk 500.00 from 01712345678.\nTrxID BIK9988776"}',
     });
     assert.equal(okPost.status, 200);
     const postJson = await okPost.json();
     assert.equal(postJson.success, true);
     assert.equal(postJson.message, 'Payment received');
 
-    // 3. Accept PayTrace SxR GET query params
+    // 3. Accept GET query params
     const okGet = await fetch(
       `${baseUrl}/api/payment?platform=NAGAD&trx_id=NAG7766554&amount=1350&sender=01812345678`,
-      { headers: { Authorization: 'test-secret-12345' } }
+      { headers: { 'x-webhook-secret': 'test-secret-12345' } }
     );
     assert.equal(okGet.status, 200);
     assert.equal((await okGet.json()).trxId, 'NAG7766554');
